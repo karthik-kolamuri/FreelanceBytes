@@ -4,11 +4,11 @@ Completion Date: 2026-12-09
 Project: Stripe-format Webhook Integration (Job ID: 0bamD7kYbtBsGd27yN2q)
 
 1. Repository URL
-- <INSERT_GITHUB_REPOSITORY_URL_HERE_BEFORE_SUBMISSION>
-  (Push the contents of INPUT_FILES/ — listener.py, receiver.py, sign_and_send.py,
+- https://github.com/karthik-kolamuri/FreelanceBytes/tree/main/SkillNexa_0bamD7kYbtBsGd27yN2q_Stripe_Webhook_Integration_v01%20(24)
+  (Contains INPUT_FILES/ — listener.py, receiver.py, sign_and_send.py,
    checkout_transactions.csv, events/, API_CONTRACT.md, Test_Case_Matrix.csv,
-   .env.example, .gitignore, README.md — ensuring .env, *.sqlite*, receipts.jsonl,
-   and *.flag remain excluded.)
+   .env.example, .gitignore, README.md — with .env, *.sqlite*, receipts.jsonl,
+   and *.flag excluded.)
 
 2. Deliverable Files Included
 - INPUT_FILES/listener.py (completed secure webhook listener)
@@ -30,6 +30,5 @@ Project: Stripe-format Webhook Integration (Job ID: 0bamD7kYbtBsGd27yN2q)
 - None in the local webhook integration. Per scope, all tests were executed locally on
   127.0.0.1 using supplied fixtures; no live Stripe account or external messaging API
   was used.
-- Manual Action Remaining: Push INPUT_FILES/ to GitHub, paste the repository URL above,
-  and upload the deliverables to a Google Drive folder shared with the authorized reviewer
-  as Viewer.
+- Manual Action Remaining: Upload the deliverables to one Google Drive folder
+  shared with the authorized reviewer as Viewer.
