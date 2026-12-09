@@ -1,0 +1,13 @@
+{
+  "id": "evt_local_002",
+  "type": "checkout.session.completed",
+  "data": {
+    "object": {
+      "customer_email": "contact2@example.invalid",
+      "amount_total": 30000,
+      "currency": "inr",
+      "payment_status": "paid",
+      "id": "cs_local_002"
+    }
+  }
+}

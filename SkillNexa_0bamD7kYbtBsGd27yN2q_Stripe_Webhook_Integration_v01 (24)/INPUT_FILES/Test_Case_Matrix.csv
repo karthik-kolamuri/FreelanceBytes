@@ -1,0 +1,13 @@
+Case,Command,Expected HTTP,Expected new receipts,Actual HTTP,Actual receipt delta,Timestamp,Result,Evidence
+valid,python sign_and_send.py valid,200,1,200,1,2026-12-09T04:09:38.181264+00:00,PASS,"testing_logs.txt [1]; receipts.jsonl line 1 (evt_local_001)"
+duplicate,python sign_and_send.py duplicate,200,0,200,0,2026-12-09T04:09:38.844085+00:00,PASS,"testing_logs.txt [2]; status=duplicate"
+bad_signature,python sign_and_send.py bad_signature,401,0,401,0,2026-12-09T04:09:39.461825+00:00,PASS,"testing_logs.txt [3]; error=invalid_signature"
+stale,python sign_and_send.py stale,401,0,401,0,2026-12-09T04:09:40.090140+00:00,PASS,"testing_logs.txt [4]; outside 300s tolerance"
+future,python sign_and_send.py future,401,0,401,0,2026-12-09T04:09:40.735685+00:00,PASS,"testing_logs.txt [5]; outside 300s tolerance"
+malformed,python sign_and_send.py malformed,400,0,400,0,2026-12-09T04:09:41.383212+00:00,PASS,"testing_logs.txt [6]; error=malformed_json"
+wrong_type,python sign_and_send.py wrong_type,200,0,200,0,2026-12-09T04:09:42.037653+00:00,PASS,"testing_logs.txt [7]; status=ignored"
+unpaid,python sign_and_send.py unpaid,422,0,422,0,2026-12-09T04:09:42.689926+00:00,PASS,"testing_logs.txt [8]; error=unpaid_session"
+mismatch,python sign_and_send.py mismatch,422,0,422,0,2026-12-09T04:09:43.431746+00:00,PASS,"testing_logs.txt [9]; error=reconciliation_failed"
+missing,python sign_and_send.py missing,400,0,400,0,2026-12-09T04:09:44.039905+00:00,PASS,"testing_logs.txt [10]; error=missing_or_invalid_fields"
+receiver_failure,python sign_and_send.py receiver_failure,502,0,502,0,2026-12-09T04:09:44.685443+00:00,PASS,"testing_logs.txt [11]; error=receiver_error (retried in [R1])"
+timeout,python sign_and_send.py timeout,504,0,504,0,2026-12-09T04:09:47.311122+00:00,PASS,"testing_logs.txt [12]; error=receiver_timeout (retried in [R2])"

@@ -1,0 +1,10 @@
+ZENITH SAAS STARTUP GLOBAL | Stripe-format webhook integration
+Job ID: 0bamD7kYbtBsGd27yN2q
+Compensation: INR 707 | Deadline: 04 December 2026 | Duration: 1 business day
+
+1. Review INPUT_FILES/API_CONTRACT.md, checkout_transactions.csv, events/ and README_SETUP.md.
+2. Configure Python 3.9+ and environment variables. Start receiver.py and listener.py as instructed.
+3. Complete listener.py: authenticate original body using HMAC-SHA256 and constant-time comparison with 300-second tolerance; parse event and reconcile successful payments against CSV.
+4. Forward exactly event_id, session_id, customer_email, currency, amount_total. Implement persistent duplicate prevention, safe retries, malformed input handling and receiver error/timeout handling.
+5. Execute all 12 matrix cases using sign_and_send.py, including failure and timeout, then retry both. Record actual UTC times, HTTP responses, errors and receipt deltas. Verify duplicate prevention after restart. Never log secrets.
+6. Complete test matrix, testing_logs.txt, Integration_Summary.pdf and README.md. Follow SUBMISSION_CHECKLIST.txt. Local test records only; no real payments or Stripe credentials required.

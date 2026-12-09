@@ -1,0 +1,5 @@
+.env
+*.flag
+receipts.jsonl
+__pycache__/
+*.sqlite*

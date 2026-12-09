@@ -1,0 +1,3 @@
+{"received_at": 1796789378.1706524, "notification": {"event_id": "evt_local_001", "session_id": "cs_local_001", "customer_email": "contact1@example.invalid", "amount_total": 15000, "currency": "inr"}}
+{"received_at": 1796789393.3147163, "notification": {"event_id": "evt_local_002_receiver_failure", "session_id": "cs_local_002", "customer_email": "contact2@example.invalid", "amount_total": 30000, "currency": "inr"}}
+{"received_at": 1796789394.1713865, "notification": {"event_id": "evt_local_003_timeout", "session_id": "cs_local_003", "customer_email": "contact3@example.invalid", "amount_total": 45000, "currency": "inr"}}

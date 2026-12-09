@@ -1,0 +1,5 @@
+session_id,customer_email,amount_total,currency,payment_status
+cs_local_001,contact1@example.invalid,15000,inr,paid
+cs_local_002,contact2@example.invalid,30000,inr,paid
+cs_local_003,contact3@example.invalid,45000,inr,paid
+cs_local_004,contact4@example.invalid,60000,inr,unpaid

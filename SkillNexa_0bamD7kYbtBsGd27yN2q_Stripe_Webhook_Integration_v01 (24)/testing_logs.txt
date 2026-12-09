@@ -1,0 +1,135 @@
+================================================================================
+ZENITH SAAS STARTUP GLOBAL - STRIPE-FORMAT WEBHOOK INTEGRATION TESTING LOGS
+================================================================================
+Environment: Python 3.12.10 (standard library only) on Windows
+Listener Endpoint: http://127.0.0.1:8765/webhook
+Receiver Endpoint: http://127.0.0.1:8766/notify
+Secrets: Configured via STRIPE_WEBHOOK_SECRET and RECEIVER_TOKEN env vars (redacted)
+Deduplication Store: INPUT_FILES/dedup_state.sqlite3
+Delivery Receipts: INPUT_FILES/receipts.jsonl
+
+--------------------------------------------------------------------------------
+PART 1: 12 PRIMARY TEST MATRIX SCENARIOS (FRESH STATE)
+--------------------------------------------------------------------------------
+[1] Case: valid
+    Command:        python sign_and_send.py valid
+    Timestamp UTC:  2026-12-09T04:09:38.181264+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "processed", "event_id": "evt_local_001"}
+    Receipts:       0 -> 1 (delta: +1)
+
+[2] Case: duplicate
+    Command:        python sign_and_send.py duplicate
+    Timestamp UTC:  2026-12-09T04:09:38.844085+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "duplicate", "event_id": "evt_local_001"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[3] Case: bad_signature
+    Command:        python sign_and_send.py bad_signature
+    Timestamp UTC:  2026-12-09T04:09:39.461825+00:00
+    HTTP Status:    401
+    Response Body:  {"error": "invalid_signature", "message": "Signature verification failed"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[4] Case: stale
+    Command:        python sign_and_send.py stale
+    Timestamp UTC:  2026-12-09T04:09:40.090140+00:00
+    HTTP Status:    401
+    Response Body:  {"error": "invalid_signature", "message": "Signature timestamp outside 300-second tolerance"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[5] Case: future
+    Command:        python sign_and_send.py future
+    Timestamp UTC:  2026-12-09T04:09:40.735685+00:00
+    HTTP Status:    401
+    Response Body:  {"error": "invalid_signature", "message": "Signature timestamp outside 300-second tolerance"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[6] Case: malformed
+    Command:        python sign_and_send.py malformed
+    Timestamp UTC:  2026-12-09T04:09:41.383212+00:00
+    HTTP Status:    400
+    Response Body:  {"error": "malformed_json", "message": "Invalid UTF-8 or JSON body"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[7] Case: wrong_type
+    Command:        python sign_and_send.py wrong_type
+    Timestamp UTC:  2026-12-09T04:09:42.037653+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "ignored", "event_type": "checkout.session.expired"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[8] Case: unpaid
+    Command:        python sign_and_send.py unpaid
+    Timestamp UTC:  2026-12-09T04:09:42.689926+00:00
+    HTTP Status:    422
+    Response Body:  {"error": "unpaid_session", "message": "Checkout session payment_status is not paid"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[9] Case: mismatch
+    Command:        python sign_and_send.py mismatch
+    Timestamp UTC:  2026-12-09T04:09:43.431746+00:00
+    HTTP Status:    422
+    Response Body:  {"error": "reconciliation_failed", "message": "Transaction does not match paid reference record"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[10] Case: missing
+    Command:        python sign_and_send.py missing
+    Timestamp UTC:  2026-12-09T04:09:44.039905+00:00
+    HTTP Status:    400
+    Response Body:  {"error": "missing_or_invalid_fields", "message": "Required checkout session fields are missing or invalid"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[11] Case: receiver_failure
+    Command:        python sign_and_send.py receiver_failure
+    Timestamp UTC:  2026-12-09T04:09:44.685443+00:00
+    HTTP Status:    502
+    Response Body:  {"error": "receiver_error", "message": "Receiver returned HTTP 503"}
+    Receipts:       1 -> 1 (delta: 0)
+
+[12] Case: timeout
+    Command:        python sign_and_send.py timeout
+    Timestamp UTC:  2026-12-09T04:09:47.311122+00:00
+    HTTP Status:    504
+    Response Body:  {"error": "receiver_timeout", "message": "Notification receiver timed out"}
+    Receipts:       1 -> 1 (delta: 0)
+
+--------------------------------------------------------------------------------
+PART 2: RETRY REGRESSION (EXECUTED AFTER 5-SECOND WAIT POST-TIMEOUT)
+--------------------------------------------------------------------------------
+[R1] Case: receiver_failure --retry
+    Command:        python sign_and_send.py receiver_failure --retry
+    Timestamp UTC:  2026-12-09T04:09:53.328576+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "processed", "event_id": "evt_local_002_receiver_failure"}
+    Receipts:       1 -> 2 (delta: +1)
+
+[R2] Case: timeout --retry
+    Command:        python sign_and_send.py timeout --retry
+    Timestamp UTC:  2026-12-09T04:09:54.182390+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "processed", "event_id": "evt_local_003_timeout"}
+    Receipts:       2 -> 3 (delta: +1)
+
+--------------------------------------------------------------------------------
+PART 3: PERSISTENT DEDUPLICATION CHECK AFTER LISTENER RESTART
+--------------------------------------------------------------------------------
+Action: Terminated listener.py while preserving dedup_state.sqlite3 and receipts.jsonl,
+        restarted listener.py on 127.0.0.1:8765, and re-sent duplicate event.
+
+[P1] Case: duplicate (after listener restart)
+    Command:        python sign_and_send.py duplicate
+    Timestamp UTC:  2026-12-09T04:09:55.577919+00:00
+    HTTP Status:    200
+    Response Body:  {"status": "duplicate", "event_id": "evt_local_001"}
+    Receipts:       3 -> 3 (delta: 0)
+
+--------------------------------------------------------------------------------
+SUMMARY
+--------------------------------------------------------------------------------
+Primary Matrix: 12/12 PASS
+Retry Regression: 2/2 PASS
+Restart Deduplication Check: 1/1 PASS
+Total Genuine Receipts Recorded: 3 (evt_local_001, evt_local_002_receiver_failure, evt_local_003_timeout)
+================================================================================

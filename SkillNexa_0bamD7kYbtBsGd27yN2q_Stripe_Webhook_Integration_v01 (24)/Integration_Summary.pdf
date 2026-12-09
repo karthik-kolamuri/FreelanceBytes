@@ -1,0 +1,247 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 3183 >>
+stream
+BT
+/F2 16 Tf
+1 0 0 1 50 750 Tm
+(Zenith SaaS Startup Global) Tj
+/F2 13 Tf
+1 0 0 1 50 728 Tm
+(Stripe-Format Webhook Integration Summary) Tj
+/F1 9.5 Tf
+1 0 0 1 50 710 Tm
+(Date: 2026-12-09 | Runtime: Python 3.12.10 \(Standard Library Only\)) Tj
+/F2 11 Tf
+1 0 0 1 50 688.5 Tm
+(1. Endpoint Configuration & Environment) Tj
+/F1 9.5 Tf
+1 0 0 1 50 672.5 Tm
+(- Webhook Listener: POST http://127.0.0.1:8765/webhook \(listener.py\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 659.0 Tm
+(- Local Notification Receiver: POST http://127.0.0.1:8766/notify \(receiver.py\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 645.5 Tm
+(- Loopback-only binding \(127.0.0.1\) with 65,536-byte max request body limit.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 632.0 Tm
+(- Required Environment Variables \(no hardcoded secrets\):) Tj
+/F1 9.5 Tf
+1 0 0 1 50 618.5 Tm
+(  * STRIPE_WEBHOOK_SECRET: HMAC-SHA256 shared secret for Stripe-Signature.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 605.0 Tm
+(  * RECEIVER_TOKEN: Bearer token sent in Authorization header to receiver.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 591.5 Tm
+(  * RECEIVER_URL: Target URL \(http://127.0.0.1:8766/notify\).) Tj
+/F2 11 Tf
+1 0 0 1 50 570.0 Tm
+(2. Signature Validation & Security Controls) Tj
+/F1 9.5 Tf
+1 0 0 1 50 554.0 Tm
+(- Executed on raw request body bytes BEFORE JSON parsing.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 540.5 Tm
+(- Parses Stripe-Signature header \(t=<unix_seconds>,v1=<hex_digest>\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 527.0 Tm
+(- Enforces 300-second replay window: abs\(now - t\) <= 300.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 513.5 Tm
+(- Computes HMAC-SHA256 over ASCII\(t\) + '.' + raw_body_bytes.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 500.0 Tm
+(- Compares digests using hmac.compare_digest \(constant-time comparison\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 486.5 Tm
+(- Rejects missing, malformed, stale, future, or invalid signatures with HTTP 401.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 473.0 Tm
+(- Logs are sanitized: secrets, tokens, and signature headers are never logged.) Tj
+/F2 11 Tf
+1 0 0 1 50 451.5 Tm
+(3. Five-Field JSON Mapping & Filtering) Tj
+/F1 9.5 Tf
+1 0 0 1 50 435.5 Tm
+(Only checkout.session.completed events are forwarded. Other valid event types) Tj
+/F1 9.5 Tf
+1 0 0 1 50 422.0 Tm
+(return HTTP 200 \(status: ignored\) without forwarding. Exactly five approved fields) Tj
+/F1 9.5 Tf
+1 0 0 1 50 408.5 Tm
+(are extracted and forwarded to RECEIVER_URL:) Tj
+/F1 9.5 Tf
+1 0 0 1 50 395.0 Tm
+(  * event_id       <- payload['id'] \(top-level event ID\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 381.5 Tm
+(  * session_id     <- payload['data']['object']['id']) Tj
+/F1 9.5 Tf
+1 0 0 1 50 368.0 Tm
+(  * customer_email <- payload['data']['object']['customer_email']) Tj
+/F1 9.5 Tf
+1 0 0 1 50 354.5 Tm
+(  * amount_total   <- payload['data']['object']['amount_total'] \(positive int\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 341.0 Tm
+(  * currency       <- payload['data']['object']['currency']) Tj
+/F2 11 Tf
+1 0 0 1 50 319.5 Tm
+(4. Transaction Reconciliation) Tj
+/F1 9.5 Tf
+1 0 0 1 50 303.5 Tm
+(- Requires payment_status == 'paid' and exact match against checkout_transactions.csv) Tj
+/F1 9.5 Tf
+1 0 0 1 50 290.0 Tm
+(  on session_id, customer_email, amount_total, currency, and payment_status.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 276.5 Tm
+(- Unpaid sessions or mismatched/unknown records return HTTP 422.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 3350 >>
+stream
+BT
+/F2 11 Tf
+1 0 0 1 50 750 Tm
+(5. Persistent & Concurrency-Safe Duplicate Prevention) Tj
+/F1 9.5 Tf
+1 0 0 1 50 734 Tm
+(- Deduplication Store: INPUT_FILES/dedup_state.sqlite3 \(table: processed_events\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 720.5 Tm
+(- Threading protection: _STATE_LOCK + _IN_FLIGHT dict of threading.Event objects) Tj
+/F1 9.5 Tf
+1 0 0 1 50 707.0 Tm
+(  serializes concurrent requests for the same event_id to prevent double-forwarding.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 693.5 Tm
+(- Event IDs are persisted ONLY after receiver.py returns HTTP 200.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 680.0 Tm
+(- Failed deliveries \(502/504\) are NOT marked processed, enabling safe retries.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 666.5 Tm
+(- Duplicate event IDs \(including after listener restart\) return HTTP 200) Tj
+/F1 9.5 Tf
+1 0 0 1 50 653.0 Tm
+(  with {"status": "duplicate"} and 0 new receipts.) Tj
+/F2 11 Tf
+1 0 0 1 50 631.5 Tm
+(6. Error Handling Matrix) Tj
+/F1 9.5 Tf
+1 0 0 1 50 615.5 Tm
+(- HTTP 400: Malformed UTF-8/JSON, invalid body length, missing/wrong-type fields.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 602.0 Tm
+(- HTTP 401: Missing/malformed/invalid signature or timestamp > 300s.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 588.5 Tm
+(- HTTP 404: Unknown route \(non-/webhook path\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 575.0 Tm
+(- HTTP 422: Unpaid checkout session or CSV reconciliation mismatch.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 561.5 Tm
+(- HTTP 502: Receiver non-200 HTTP response or network connection error.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 548.0 Tm
+(- HTTP 504: Receiver request exceeds 2-second timeout.) Tj
+/F2 11 Tf
+1 0 0 1 50 526.5 Tm
+(7. Genuine Local Test Results \(2026-12-09 UTC\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 510.5 Tm
+(- Primary 12-Case Matrix: 12/12 PASS \(see Test_Case_Matrix.csv & testing_logs.txt\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 497.0 Tm
+(  * valid -> HTTP 200 \(+1 receipt: evt_local_001\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 483.5 Tm
+(  * duplicate -> HTTP 200 \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 470.0 Tm
+(  * bad_signature, stale, future -> HTTP 401 \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 456.5 Tm
+(  * malformed, missing -> HTTP 400 \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 443.0 Tm
+(  * wrong_type -> HTTP 200 ignored \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 429.5 Tm
+(  * unpaid, mismatch -> HTTP 422 \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 416.0 Tm
+(  * receiver_failure -> HTTP 502 \(0 delta\) | timeout -> HTTP 504 \(0 delta\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 402.5 Tm
+(- Retry Regression \(after 5s wait\): 2/2 PASS) Tj
+/F1 9.5 Tf
+1 0 0 1 50 389.0 Tm
+(  * receiver_failure --retry -> HTTP 200 \(+1 receipt: evt_local_002_receiver_failure\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 375.5 Tm
+(  * timeout --retry -> HTTP 200 \(+1 receipt: evt_local_003_timeout\)) Tj
+/F1 9.5 Tf
+1 0 0 1 50 362.0 Tm
+(- Restart Persistence Check: 1/1 PASS \(duplicate after restart -> HTTP 200, 0 delta\).) Tj
+/F1 9.5 Tf
+1 0 0 1 50 348.5 Tm
+(- Total genuine receipts in receipts.jsonl: 3.) Tj
+/F2 11 Tf
+1 0 0 1 50 327.0 Tm
+(8. Scope & Limitations) Tj
+/F1 9.5 Tf
+1 0 0 1 50 311.0 Tm
+(- Local loopback simulation using supplied fixtures only; no live Stripe account,) Tj
+/F1 9.5 Tf
+1 0 0 1 50 297.5 Tm
+(  real payments, or external Slack/messaging delivery is performed.) Tj
+/F1 9.5 Tf
+1 0 0 1 50 284.0 Tm
+(- Production distributed deployments would additionally require receiver-side) Tj
+/F1 9.5 Tf
+1 0 0 1 50 270.5 Tm
+(  idempotency keys and TLS termination.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000003452 00000 n 
+0000003588 00000 n 
+0000006990 00000 n 
+0000007126 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+7175
+%%EOF

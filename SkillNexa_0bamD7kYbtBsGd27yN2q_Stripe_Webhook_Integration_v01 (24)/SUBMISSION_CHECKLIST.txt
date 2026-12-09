@@ -1,0 +1,8 @@
+Submit by 04 December 2026 in one Google Drive folder with authorized reviewer Viewer access.
+- GitHub repository link (source, fixtures, configuration documentation, README.md); grant reviewer access. Exclude secrets and runtime files.
+- testing_logs.txt: actual UTC timestamps, case IDs, HTTP status and sanitized response bodies; include failure/timeout and retry evidence and restart duplicate check.
+- Test_Case_Matrix.csv: all 12 rows completed with observed receipt deltas and evidence references.
+- Integration_Summary.pdf: endpoints, environment, signature validation, five-field mapping, reconciliation, duplicate prevention, errors, actual test results and limitations.
+- Genuine local delivery receipts (receipts.jsonl copied from receiver; no credentials).
+- COMPLETION_NOTE.txt: repository URL, files, test outcome, unresolved issues, completion date.
+Check all five approved fields, no hardcoded secrets, clear comments, and actual evidence. Share only with authorized reviewer. No live Stripe processing claims.
